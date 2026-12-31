@@ -1,5 +1,5 @@
 import { dom } from '../../shared/runtime.js';
-import { cleanupInactiveMetadata, cleanupMetadata, renderMetadata } from './metadata.jsx';
+import { cleanupInactiveMetadata, cleanupMetadata, invalidateMetadataWidth, renderMetadata, resetMetadataContent } from './metadata.jsx';
 
 const MAIN_ROOT_CLASS = 'sleekfin-main-ui';
 const ROOT_CLASS = 'sleekfin-media-mounted';
@@ -28,6 +28,7 @@ function resetData() {
   state.cache.clear();
   state.inFlight.clear();
   state.userId = '';
+  resetMetadataContent();
 }
 
 function currentUserId() {
@@ -101,7 +102,7 @@ function reconcile() {
     page.querySelectorAll('.card[data-id][data-type]').forEach((card) => {
       const id = card.dataset.id;
       activeCards.add(card);
-      renderMetadata(card, state.cache.get(id));
+      renderMetadata(card, state.cache.get(id), schedule);
       if (!state.cache.has(id) && !state.inFlight.has(id)) {
         missing.push(id);
       }
@@ -127,6 +128,7 @@ function deactivate() {
 }
 
 function schedule(delay) {
+  if (delay?.type === 'resize') invalidateMetadataWidth();
   window.clearTimeout(state.timer);
   state.timer = 0;
   if (state.stopped) return;
