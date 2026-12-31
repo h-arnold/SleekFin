@@ -577,10 +577,11 @@ function createHeaderFeature() {
 
   function watchHeader(event) {
     const scopeChanged = syncServerScope();
+    // Resize bursts coalesce in reconcile; DOM mutations can expose transient controls.
     if (isExcludedRoute()) {
       unmount();
       finishLoading();
-    } else if (event?.type !== 'scroll') captureHeaderSources(findSurface());
+    } else if (event?.type !== 'scroll' && event?.type !== 'resize') captureHeaderSources(findSurface());
     scheduleReconcile();
     if (scopeChanged || (!state.settingsResolved && (event?.type === 'pageshow' || event?.type === 'viewshow'))) requestSettings();
   }
